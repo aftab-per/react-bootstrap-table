@@ -7,6 +7,7 @@ import TableColumn from './TableColumn';
 import TableEditColumn from './TableEditColumn';
 import classSet from 'classnames';
 import ExpandComponent from './ExpandComponent';
+import DOMPurify from 'dompurify';
 
 class TableBody extends Component {
   constructor(props) {
@@ -111,14 +112,16 @@ class TableBody extends Component {
 
           if (typeof column.format !== 'undefined') {
             formattedValue = column.format(fieldValue, data, column.formatExtraData, r);
-            if (!React.isValidElement(formattedValue)) {
+            if (!React.isValidElement(formattedValue) && typeof formattedValue === 'string') {
+              // Sanitize before injecting
+              formattedValue = DOMPurify.sanitize(formattedValue);
               columnChild = (
                 <div dangerouslySetInnerHTML={ { __html: formattedValue } }></div>
               );
             } else {
               columnChild = formattedValue;
             }
-          }
+          }       
           if (Utils.isFunction(column.columnTitle)) {
             columnTitle = column.columnTitle(fieldValue, data, r, i);
           } else if (typeof column.columnTitle === 'string') {
